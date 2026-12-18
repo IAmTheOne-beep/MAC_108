@@ -40,7 +40,7 @@ for user_id, data in siem_logs.items():
         #We want to get the value for the username per user id, if there is no username,
         #We return an unknown username string so it doesn't crash
         username = data.get("username", "Unknown User")
-        print("Account locked for user:\n",username)
+        print("Account locked for username:\n",username)
 
 print("High risk users:\n",high_risk_users)
 
