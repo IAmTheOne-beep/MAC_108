@@ -33,7 +33,8 @@ class Transaction:
 #transactions every time we call it. Then we define the add_transaction method to add a new 
 #transaction to the list of transactions. We also define the get_balance method to calculate the
 #current balance by iterating through the list of transactions and adding or subtracting the amounts
-#based on the transaction type (salary or spending).
+#based on the transaction type (salary or spending). We create two methods for the categories and
+#the dates of the transactions, 
 class BudgetManager:
     def __init__(self):
         self.transactions = []
@@ -55,6 +56,7 @@ class BudgetManager:
         return {item.category for item in self.transactions}
     def unique_dates(self):
         return {item.date for item in self.transactions}
+#We define the view transactions method to display all the inputted transactions
     def view_transactions(self):
         if not self.transactions:
             print("No transactions recorded.")
@@ -66,13 +68,17 @@ class BudgetManager:
         print("Unique Categories:", ", ".join(self.unique_categories()))
         print("Active Dates:", ", ".join(self.unique_dates()))
 
+#Created simple immutable tuple of types of transactions
 CATEGORIES = ("Food", "Rent", "Job", "Utilities", "Entertainment")
+#We created a function to convert the current balance to any foreign currency using the API.
+#User will input currency code, function will get the rate from the API, then calculate.
 def convert_currency(balance_usd):
     currency = input("Target currency code (e.g., EUR, GBP, JPY): ").strip().upper()
     url = "https://open.er-api.com/v6/latest/USD"
     try:
         response = requests.get(url, timeout=10)
         response.raise_for_status()
+#We parse the JSON response to get the rates.
         data = response.json()
         rates = data["rates"]
         if currency not in rates:
@@ -80,12 +86,15 @@ def convert_currency(balance_usd):
             return
         converted = balance_usd * rates[currency]
         print(f"${balance_usd:.2f} USD = {converted:.2f} {currency}")
+#If we try to reach the API and it fails, we have a message ready.
     except (requests.RequestException, KeyError, ValueError):
         print("Could not fetch exchange rates right now.")
 
+#This is our main function running the program
 def main():
     manager = BudgetManager()
 
+#Menu display in a while loop
     while True:
         print(
             "\nPersonal Finance and Budget Tracker\n"
@@ -96,7 +105,8 @@ def main():
             "5. Exit"
         )
         choice = input("Please select an option: ").strip()
-
+#Choice 1 will log new transactions (inputting amount, type, category, date), we check validity
+#then print a saved message
         if choice == "1":
             try:
                 amount = float(input("Amount: "))
@@ -106,30 +116,27 @@ def main():
             except ValueError:
                 print("Invalid input. Please try again.")
                 continue
-
             type = input("Type (income/expense): ").strip().lower()
             if type not in ("income", "expense"):
                 print("Please use 'income' or 'expense'.")
                 continue
-
             print("Categories:", ", ".join(CATEGORIES))
             category = input("Category: ").strip()
             if category not in CATEGORIES:
                 print("Invalid category. Please choose from the listed categories.")
                 continue
-
             date = input("Date (YYYY-MM-DD): ").strip()
             manager.add_transaction(
                 Transaction(amount, category, type, date)
             )
             print("Saved.")
-
+#Choice 2 will call the view_transactions method to show all inputted transactions
         elif choice == "2":
             manager.view_transactions()
-
+#Choice 3 will display the baalance.
         elif choice == "3":
             print(f"Current balance: ${manager.get_balance():.2f}")
-
+#Choice 4 will convert the balance using the convert function
         elif choice == "4":
             convert_currency(manager.get_balance())
 
@@ -138,7 +145,3 @@ def main():
 
         else:
             print("Please choose a valid response (1-5).")
-
-
-if __name__ == "__main__":
-    main()
