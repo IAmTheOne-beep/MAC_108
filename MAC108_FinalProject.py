@@ -88,7 +88,7 @@ def convert_currency(balance_usd):
         print(f"${balance_usd:.2f} USD = {converted:.2f} {currency}")
 #If we try to reach the API and it fails, we have a message ready.
     except (requests.RequestException, KeyError, ValueError):
-        print("Could not fetch exchange rates right now.")
+        print("Server might be down, check connection and server and try again.")
 
 #This is our main function running the program
 def main():
