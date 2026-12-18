@@ -145,3 +145,5 @@ def main():
 
         else:
             print("Please choose a valid response (1-5).")
+
+main()
